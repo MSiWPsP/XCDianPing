@@ -190,7 +190,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         Shop shop;
         try {
             Boolean isLock = tryLock(lockKey);
-            //4.2判断是否获取成
+            //4.2判断是否获取成功
             if (!isLock){
                 //4.3获取失败,休眠并重试
                 Thread.sleep(50);
@@ -217,7 +217,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
     //互斥锁解决缓存击穿问题
     private Boolean tryLock(String key){
-        Boolean flag = stringRedisTemplate.opsForValue().setIfPresent(key, "1", 10, TimeUnit.SECONDS);
+        Boolean flag = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", 10, TimeUnit.SECONDS);
         return BooleanUtil.isTrue(flag);
     }
 
